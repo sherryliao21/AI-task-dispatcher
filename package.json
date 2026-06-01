@@ -1,0 +1,16 @@
+{
+  "name": "trello-ai-sa-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local Trello AI sidecar for SA task review workflows.",
+  "scripts": {
+    "dev": "node src/server.js",
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.100.1"
+  }
+}
