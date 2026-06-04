@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Tasks</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+
+      <!-- 左側：卡片清單 -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h1>AI Tasks</h1>
+          <div class="sidebar-header-right">
+            <div id="statusPill" class="status-pill">載入中</div>
+            <button id="refreshButton" class="icon-btn" type="button" title="重新整理">↻</button>
+          </div>
+        </div>
+        <div id="message" class="message hidden"></div>
+        <div id="cardList" class="card-list"></div>
+      </aside>
+
+      <!-- 右側：卡片詳情 -->
+      <main class="detail">
+
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">✦</div>
+          <p>選取左側的卡片查看詳情</p>
+        </div>
+
+        <div id="cardDetail" class="card-detail hidden">
+
+          <div class="detail-header">
+            <h2 id="detailTitle"></h2>
+            <div class="detail-header-meta">
+              <div id="detailLabels" class="label-list"></div>
+              <a id="detailLink" href="#" target="_blank" rel="noreferrer" class="trello-link">在 Trello 開啟 ↗</a>
+            </div>
+          </div>
+
+          <div class="detail-body">
+
+          <div class="detail-columns">
+
+            <!-- 左欄：卡片資訊 -->
+            <div class="detail-col-left">
+
+              <section id="sectionDesc" class="detail-section hidden">
+                <h3>描述</h3>
+                <p id="detailDesc"></p>
+              </section>
+
+              <section id="sectionChecklists" class="detail-section hidden">
+                <h3>Checklist</h3>
+                <div id="detailChecklists"></div>
+              </section>
+
+              <section id="sectionAttachments" class="detail-section hidden">
+                <h3>附件</h3>
+                <div id="detailAttachments" class="attachments-grid"></div>
+              </section>
+
+            </div>
+
+            <!-- 右欄：對話記錄 -->
+            <div class="detail-col-right">
+              <section id="sectionComments" class="detail-section hidden">
+                <h3>對話記錄 <span id="commentCount" class="badge"></span></h3>
+                <div id="detailComments" class="comments-list"></div>
+              </section>
+            </div>
+
+          </div>
+
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
