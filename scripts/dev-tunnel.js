@@ -1,11 +1,11 @@
 /**
- * Dev helper: start server + localtunnel + register Trello webhook in one go.
+ * Dev helper: start server + Cloudflare tunnel + register Trello webhook in one go.
  * Usage: npm run dev:tunnel
+ * Requires: cloudflared installed (winget install Cloudflare.cloudflared)
  */
 
 require("../src/config");
 const { spawn } = require("child_process");
-const localtunnel = require("localtunnel");
 const { getBoardIdentifier } = require("../src/trelloClient");
 
 const PORT = Number(process.env.PORT || 3000);
@@ -25,48 +25,74 @@ server.on("error", (err) => {
   process.exit(1);
 });
 
-// Give the server a moment to bind its port
-setTimeout(async () => {
-  try {
-    // ── 2. Open tunnel ─────────────────────────────────────────────────────
-    console.log("[dev-tunnel] Opening localtunnel...");
-    const tunnel = await localtunnel({ port: PORT });
-    const callbackUrl = tunnel.url + "/webhook/trello";
+// Give the server a moment to bind its port before opening the tunnel
+setTimeout(() => startTunnel(), 1500);
 
-    console.log(`\n  Tunnel URL : ${tunnel.url}`);
-    console.log(`  Webhook    : ${callbackUrl}\n`);
+// ── 2. Open Cloudflare tunnel ────────────────────────────────────────────────
 
-    tunnel.on("error", (err) => {
-      console.error("[dev-tunnel] Tunnel error:", err.message);
-    });
+function startTunnel() {
+  console.log("[dev-tunnel] Opening Cloudflare tunnel...");
 
-    tunnel.on("close", () => {
-      console.log("[dev-tunnel] Tunnel closed");
-    });
+  const cf = spawn(
+    "cloudflared",
+    ["tunnel", "--url", `http://localhost:${PORT}`, "--no-autoupdate"],
+    { shell: true }
+  );
 
-    // ── 3. Register Trello webhook ─────────────────────────────────────────
-    if (KEY && TOKEN) {
-      await registerWebhook(callbackUrl);
-    } else {
-      console.warn("[dev-tunnel] TRELLO_API_KEY / TRELLO_TOKEN not set, skipping webhook registration");
-    }
-
-    console.log("\n[dev-tunnel] Ready. Ctrl+C to stop.\n");
-
-    // ── 4. Clean up on exit ────────────────────────────────────────────────
-    process.on("SIGINT", () => {
-      console.log("\n[dev-tunnel] Shutting down...");
-      tunnel.close();
-      server.kill();
-      process.exit(0);
-    });
-
-  } catch (err) {
-    console.error("[dev-tunnel] Startup failed:", err.message);
+  cf.on("error", (err) => {
+    console.error("[dev-tunnel] cloudflared error:", err.message);
+    console.error("Is cloudflared installed? Run: winget install Cloudflare.cloudflared");
     server.kill();
     process.exit(1);
-  }
-}, 1500);
+  });
+
+  // cloudflared prints the tunnel URL to stderr
+  let urlFound = false;
+  cf.stderr.on("data", async (chunk) => {
+    const text = chunk.toString();
+
+    // Print cloudflared logs at debug level only
+    if (process.env.DEBUG) process.stderr.write(text);
+
+    if (!urlFound) {
+      const match = text.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
+      if (match) {
+        urlFound = true;
+        const tunnelUrl = match[0];
+        const callbackUrl = tunnelUrl + "/webhook/trello";
+
+        console.log(`\n  Tunnel URL : ${tunnelUrl}`);
+        console.log(`  Webhook    : ${callbackUrl}\n`);
+
+        if (KEY && TOKEN) {
+          try {
+            await registerWebhook(callbackUrl);
+          } catch (err) {
+            console.error("[dev-tunnel] Webhook registration failed:", err.message);
+          }
+        } else {
+          console.warn("[dev-tunnel] TRELLO_API_KEY / TRELLO_TOKEN not set, skipping webhook registration");
+        }
+
+        console.log("[dev-tunnel] Ready. Ctrl+C to stop.\n");
+      }
+    }
+  });
+
+  cf.on("exit", (code) => {
+    if (code !== 0 && code !== null) {
+      console.error(`[dev-tunnel] cloudflared exited with code ${code}`);
+    }
+  });
+
+  // ── 3. Clean up on exit ──────────────────────────────────────────────────
+  process.on("SIGINT", () => {
+    console.log("\n[dev-tunnel] Shutting down...");
+    cf.kill();
+    server.kill();
+    process.exit(0);
+  });
+}
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -103,7 +129,7 @@ async function registerWebhook(callbackUrl) {
     await trelloFetch(`/webhooks/${wh.id}`, { method: "DELETE" }).catch(() => {});
   }
 
-  // Register new one
+  // Register new webhook
   const webhook = await trelloFetch("/webhooks", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
