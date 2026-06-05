@@ -36,7 +36,7 @@ function startTunnel() {
   const cf = spawn(
     "cloudflared",
     ["tunnel", "--url", `http://localhost:${PORT}`, "--no-autoupdate"],
-    { shell: true }
+    { shell: false, stdio: ["ignore", "pipe", "pipe"] }
   );
 
   cf.on("error", (err) => {
@@ -46,9 +46,10 @@ function startTunnel() {
     process.exit(1);
   });
 
-  // cloudflared prints the tunnel URL to stderr
+  // cloudflared prints the tunnel URL to stderr (sometimes stdout)
   let urlFound = false;
-  cf.stderr.on("data", async (chunk) => {
+
+  async function handleOutput(chunk) {
     const text = chunk.toString();
 
     // Print cloudflared logs at debug level only
@@ -89,7 +90,10 @@ function startTunnel() {
         console.log("[dev-tunnel] Ready. Ctrl+C to stop.\n");
       }
     }
-  });
+  }
+
+  cf.stderr.on("data", handleOutput);
+  cf.stdout.on("data", handleOutput);
 
   cf.on("exit", (code) => {
     if (code !== 0 && code !== null) {
