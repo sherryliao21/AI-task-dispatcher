@@ -87,8 +87,14 @@ async function trelloFetch(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
+async function resolveBoardId() {
+  const shortId = getBoardIdentifier();
+  const board = await trelloFetch(`/boards/${encodeURIComponent(shortId)}?fields=id`);
+  return board.id;
+}
+
 async function registerWebhook(callbackUrl) {
-  const boardId = getBoardIdentifier();
+  const boardId = await resolveBoardId();
 
   // Remove stale webhooks for this board
   const existing = await trelloFetch(`/tokens/${TOKEN}/webhooks`).catch(() => []);

@@ -33,7 +33,6 @@ if (!rawCallbackBase) {
 }
 
 const callbackUrl = rawCallbackBase.replace(/\/$/, "") + "/webhook/trello";
-const boardId = getBoardIdentifier();
 
 async function trelloFetch(path, options = {}) {
   const url = new URL(`${TRELLO_API_BASE}${path}`);
@@ -53,6 +52,7 @@ async function trelloFetch(path, options = {}) {
 }
 
 async function main() {
+  const boardId = (await trelloFetch(`/boards/${encodeURIComponent(getBoardIdentifier())}?fields=id`)).id;
   console.log(`Board ID  : ${boardId}`);
   console.log(`Callback  : ${callbackUrl}`);
   console.log("");
