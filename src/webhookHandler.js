@@ -63,7 +63,7 @@ async function handleNewCard(card, boardId) {
     if (aiDoneId) {
       await moveCardToList(card.id, aiDoneId);
       console.log(`[Webhook] Moved to AI Review: ${card.name}`);
-      await notifyDone(card);
+      await notifyDone(card, reply);
     } else {
       console.warn(`[Webhook] List "${AI_DONE_LIST}" not found — card left in AI Tasks`);
       await notifyError(card, `找不到「${AI_DONE_LIST}」欄位，卡片留在 AI Tasks`);
@@ -102,7 +102,7 @@ async function handleRevision(card, boardId) {
     if (aiDoneId) {
       await moveCardToList(card.id, aiDoneId);
       console.log(`[Webhook] Revision done, moved back to AI Review: ${card.name}`);
-      await notifyRevisionDone(card);
+      await notifyRevisionDone(card, reply);
     }
   } finally {
     processingCards.delete(card.id);
