@@ -18,7 +18,7 @@ const {
 } = require("./conversation");
 
 const AI_TASKS_LIST = "AI Tasks";
-const AI_DONE_LIST = "AI done";
+const AI_DONE_LIST = "AI Review";
 const IMAGE_LIMIT = 5;
 const SIZE_LIMIT = 5 * 1024 * 1024;
 
@@ -62,7 +62,7 @@ async function handleNewCard(card, boardId) {
     const aiDoneId = await getAiDoneListId(boardId);
     if (aiDoneId) {
       await moveCardToList(card.id, aiDoneId);
-      console.log(`[Webhook] Moved to AI done: ${card.name}`);
+      console.log(`[Webhook] Moved to AI Review: ${card.name}`);
       await notifyDone(card);
     } else {
       console.warn(`[Webhook] List "${AI_DONE_LIST}" not found — card left in AI Tasks`);
@@ -77,7 +77,7 @@ async function handleNewCard(card, boardId) {
 }
 
 /**
- * A revision comment was left on a card in AI done — revise and move back.
+ * A revision comment was left on a card in AI Review — revise and move back.
  */
 async function handleRevision(card, boardId) {
   if (processingCards.has(card.id)) return;
@@ -101,7 +101,7 @@ async function handleRevision(card, boardId) {
     const aiDoneId = await getAiDoneListId(boardId);
     if (aiDoneId) {
       await moveCardToList(card.id, aiDoneId);
-      console.log(`[Webhook] Revision done, moved back to AI done: ${card.name}`);
+      console.log(`[Webhook] Revision done, moved back to AI Review: ${card.name}`);
       await notifyRevisionDone(card);
     }
   } finally {
@@ -139,7 +139,7 @@ async function handleWebhookAction(action) {
     if (isClaudeComment({ text: commentText })) return;
     if (!isRevisionRequest(commentText)) return;
 
-    // Confirm the card is currently in AI done
+    // Confirm the card is currently in AI Review
     const card = await getCard(cardData.id);
     const aiDoneList = await getListByName(boardId, AI_DONE_LIST);
     if (!aiDoneList || card.idList !== aiDoneList.id) return;
