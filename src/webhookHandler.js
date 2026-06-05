@@ -12,7 +12,6 @@ const {
 const {
   CLAUDE_PREFIX,
   isClaudeComment,
-  isRevisionRequest,
   generateFirstMessage,
   generateReply
 } = require("./conversation");
@@ -134,10 +133,8 @@ async function handleWebhookAction(action) {
     const cardData = action.data?.card;
     if (!cardData) return;
 
-    // Only act if it's a revision request (not from Claude itself)
-    const authorUsername = action.memberCreator?.username || "";
+    // Ignore Claude's own comments
     if (isClaudeComment({ text: commentText })) return;
-    if (!isRevisionRequest(commentText)) return;
 
     // Confirm the card is currently in AI Review
     const card = await getCard(cardData.id);
