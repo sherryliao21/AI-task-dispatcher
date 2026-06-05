@@ -5,9 +5,8 @@ const PREVIEW_LENGTH = 300;
 function preview(text) {
   if (!text) return "";
   const trimmed = text.trim();
-  return trimmed.length > PREVIEW_LENGTH
-    ? trimmed.slice(0, PREVIEW_LENGTH) + "…"
-    : trimmed;
+  if (trimmed.length <= PREVIEW_LENGTH) return trimmed;
+  return trimmed.slice(0, PREVIEW_LENGTH - 5) + trimmed.slice(trimmed.length - 5) + ".....";
 }
 
 async function sendDiscord(message) {
@@ -27,7 +26,7 @@ async function sendDiscord(message) {
  */
 async function notifyDone(card, reply) {
   await sendDiscord(
-    `✅ **AI 完成任務**\n**${card.name}**\n\n${preview(reply)}\n\n${card.shortUrl}`
+    `✅ **AI 完成任務，請審核**\n**${card.name}**\n\n${preview(reply)}\n\n${card.shortUrl}`
   );
 }
 
@@ -36,7 +35,7 @@ async function notifyDone(card, reply) {
  */
 async function notifyRevisionDone(card, reply) {
   await sendDiscord(
-    `🔄 **AI 修正完成**\n**${card.name}**\n\n${preview(reply)}\n\n${card.shortUrl}`
+    `🔄 **AI 修正完成，請審核**\n**${card.name}**\n\n了解，我根據你的回覆更新：\n\n${preview(reply)}\n\n${card.shortUrl}`
   );
 }
 
