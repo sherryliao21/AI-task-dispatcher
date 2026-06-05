@@ -24,9 +24,11 @@ async function sendDiscord(message) {
 /**
  * AI 完成任務，產出已寫入 Trello 留言
  */
+const DIVIDER = "___________________________________________________________";
+
 async function notifyDone(card, reply) {
   await sendDiscord(
-    `✅ **AI 完成任務，請審核** 🫡\n\n【${card.name}】\n\n${preview(reply)}\n\n${card.shortUrl}`
+    `✅ **AI 完成任務，請審核** 🫡\n\n【${card.name}】\n${DIVIDER}\n\n${preview(reply)}\n\n${card.shortUrl}`
   );
 }
 
@@ -35,7 +37,7 @@ async function notifyDone(card, reply) {
  */
 async function notifyRevisionDone(card, reply) {
   await sendDiscord(
-    `🔄 **AI 修正完成，請審核** 🫡\n\n【${card.name}】\n\n了解，我根據你的回覆更新：\n\n${preview(reply)}\n\n${card.shortUrl}`
+    `🔄 **AI 修正完成，請審核** 🫡\n\n【${card.name}】\n${DIVIDER}\n\n${preview(reply)}\n\n${card.shortUrl}`
   );
 }
 
