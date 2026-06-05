@@ -65,6 +65,18 @@ function startTunnel() {
         console.log(`  Webhook    : ${callbackUrl}\n`);
 
         if (KEY && TOKEN) {
+          // Wait 3s for the tunnel to stabilise before registering
+          console.log("[dev-tunnel] Waiting for tunnel to stabilise...");
+          await new Promise((r) => setTimeout(r, 3000));
+
+          // Verify tunnel is reachable before registering
+          try {
+            const probe = await fetch(tunnelUrl + "/api/status");
+            console.log(`[dev-tunnel] Tunnel probe: ${probe.status}`);
+          } catch (err) {
+            console.warn("[dev-tunnel] Tunnel probe failed:", err.message);
+          }
+
           try {
             await registerWebhook(callbackUrl);
           } catch (err) {
@@ -140,5 +152,5 @@ async function registerWebhook(callbackUrl) {
     })
   });
 
-  console.log(`[dev-tunnel] Webhook registered: ${webhook.id}`);
+  console.log(`[dev-tunnel] Webhook registered: ${webhook.id} | active: ${webhook.active} | callbackURL: ${webhook.callbackURL}`);
 }

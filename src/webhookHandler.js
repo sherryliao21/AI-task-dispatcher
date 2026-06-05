@@ -108,6 +108,8 @@ async function handleRevision(card, boardId) {
 async function handleWebhookAction(action) {
   const boardId = getBoardIdentifier();
 
+  console.log(`[Webhook] action.type=${action.type} listAfter=${action.data?.listAfter?.name ?? "-"} card=${action.data?.card?.name ?? "-"}`);
+
   // Card moved to "AI Tasks"
   if (
     action.type === "updateCard" &&
