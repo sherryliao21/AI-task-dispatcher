@@ -1,0 +1,103 @@
+Trello AI SA Agent 工具規劃摘要
+
+目標
+建立一個協助日常正職 SA 工作的 AI 工具。使用者繼續用既有的 Trello Kanban 管理任務，只負責建立/調整任務、review AI 產出、管理卡片狀態；AI agent 負責整理任務內容、補齊需求、界定範圍、產出文件草稿與待釐清問題。
+
+核心想法
+不重做 Kanban，而是把 Trello 當作任務主控台與真相來源。工具作為 Trello 旁邊的 AI sidecar，讀取指定 Trello board/card，依照卡片狀態或使用者指令執行 AI 工作，並把結果回寫到 Trello card comment、description 或 checklist。
+
+可行性
+此工具可行。Trello 有 REST API，可讀取 board、list、card、comment、checklist、attachment，也可新增 comment、更新 card、移動 card。Trello webhook 可監聽 board/card 變更，因此可以做到「卡片移到指定 list 或加上指定 label 後，自動觸發 AI」。
+
+使用者需要提供
+- Trello API key
+- Trello token
+- Trello board URL 或 board ID
+- OpenAI API key
+- 要監聽的 Trello list / label 規則
+- AI 允許回寫的位置，例如 comment、description、checklist
+- 後續若要串公司文件或溝通工具，需額外提供 Google Drive、Confluence、Slack、Teams、GitHub 等服務的授權
+
+建議 Trello 流程
+Inbox
+Ready for AI
+AI Working
+Ready for Review
+Revision Needed
+Done
+
+建議 Trello 卡片格式
+[任務目標]
+描述這張卡要完成什麼。
+
+[背景]
+補充業務脈絡、系統脈絡、目前問題。
+
+[輸入資料]
+放相關連結、文件、API、畫面、討論紀錄。
+
+[期望產出]
+例如 Scope / Out of Scope、Acceptance Criteria、待釐清問題、SA 文件草稿。
+
+[限制]
+例如時程、系統限制、不可碰的範圍、資安限制。
+
+AI 主要產出
+- 任務摘要
+- Scope
+- Out of Scope
+- Acceptance Criteria
+- 待釐清問題
+- 風險與假設
+- 建議下一步
+- SA 文件或 ticket 描述草稿
+
+實作方式
+第一版建議做成本機 web app，先不部署、不大量串公司系統。技術上可使用 Next.js + TypeScript 建立前後端，透過 Trello API 讀寫卡片，透過 OpenAI API 產生 SA 工作產出。環境變數放在 .env，不把 API key 寫死在程式碼中。
+
+基礎架構
+- Frontend: Next.js / React / TypeScript
+- Backend: Next.js API routes
+- AI: OpenAI API
+- Trello: REST API + 後續 webhook
+- Database: 第一版可先不需要；若要保存執行紀錄，再加 PostgreSQL / SQLite
+- Deployment: 第一版本機執行，後續可部署到 Vercel、Render、Railway 或公司雲端環境
+
+三階段 MVP 規劃
+
+MVP 1: 手動觸發版
+目標是快速驗證工具是否真的能減少 SA 日常整理工作。
+- 連接 Trello 與 OpenAI
+- 讀取指定 Trello board/list/cards
+- 在 web app 中選一張 Trello card
+- 按 Run AI 後產出任務摘要、scope、acceptance criteria、待釐清問題
+- 將 AI 結果回寫到 Trello card comment
+- 使用者在 Trello review 結果
+
+MVP 2: 半自動 Trello 工作流
+目標是讓 Trello 狀態驅動 AI 工作。
+- 加入 Trello webhook
+- 卡片移到 Ready for AI 或加上 AI label 時自動觸發
+- AI 開始處理時自動把卡片移到 AI Working
+- 處理完成後留言結果，並移到 Ready for Review
+- 若失敗，回寫錯誤原因並標記 Revision Needed
+- 加入簡單執行紀錄，方便追蹤每次 AI 做了什麼
+
+MVP 3: 多服務整合版
+目標是讓 AI 能讀更多上下文，處理更完整的 SA 工作。
+- 串 Google Drive / Confluence / Notion 讀取需求文件
+- 串 Slack / Teams 整理討論、通知 review
+- 串 GitHub / GitLab 讀 issue、PR、release 資訊
+- 支援依卡片附件或連結自動抓上下文
+- 加入審核閘門，避免 AI 直接修改重要資料
+- 產出更完整的 SA 文件、需求規格、測試案例、release note
+
+重要設計原則
+- Trello 保持主控台，不強迫使用者換工具
+- AI 先做整理、草稿、分析、補洞，不直接替人做高風險決策
+- 所有 AI 產出都要可 review、可追蹤、可重跑
+- API key 與 token 只放在本機或受控環境，不寫進程式碼
+- 先從低風險任務開始，確認流程有效後再串公司內部系統
+
+下一步
+先建立 MVP 1：Trello + OpenAI + 本機 web app + 手動選卡 + 回寫 comment。完成後再加入 webhook，讓 Trello list/label 自動觸發 AI agent。
