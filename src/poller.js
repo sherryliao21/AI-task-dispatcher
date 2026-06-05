@@ -12,7 +12,7 @@ const { config, hasTrelloConfig } = require("./config");
 const { CLAUDE_PREFIX, isClaudeComment, generateFirstMessage, generateReply } = require("./conversation");
 
 const AI_LIST_NAME = "AI Tasks";
-const POLL_INTERVAL_MS = 3 * 60 * 1000; // 3 分鐘
+const POLL_INTERVAL_MS = 30 * 60 * 1000; // 30 分鐘（webhook 為主，poller 補漏）
 const IMAGE_LIMIT = 5;
 const SIZE_LIMIT = 5 * 1024 * 1024;
 

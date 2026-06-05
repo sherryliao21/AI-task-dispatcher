@@ -191,9 +191,17 @@ async function generateReply(card, comments) {
   return message.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
 }
 
+const REVISION_PREFIX = "請參照以下意見修正：";
+
+function isRevisionRequest(text) {
+  return text.trimStart().startsWith(REVISION_PREFIX);
+}
+
 module.exports = {
   CLAUDE_PREFIX,
+  REVISION_PREFIX,
   isClaudeComment,
+  isRevisionRequest,
   generateFirstMessage,
   generateReply
 };

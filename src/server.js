@@ -6,6 +6,7 @@ const { demoBoard } = require("./demoData");
 const { buildSaOutput } = require("./mockAi");
 const { addComment, getBoardWithCards, getCard, getCardEnrichedData, downloadAttachmentAsBase64, getListByName, getCardsInList, getBoardIdentifier, TrelloError } = require("./trelloClient");
 const { startPoller } = require("./poller");
+const { handleWebhookAction } = require("./webhookHandler");
 
 const PUBLIC_DIR = path.join(process.cwd(), "public");
 
@@ -212,6 +213,28 @@ async function handleApi(req, res, url) {
       mode: "trello"
     });
     return;
+  }
+
+  // Trello webhook — HEAD is the verification ping, POST carries events
+  if (url.pathname === "/webhook/trello") {
+    if (req.method === "HEAD") {
+      res.writeHead(200);
+      res.end();
+      return;
+    }
+
+    if (req.method === "POST") {
+      const body = await readJsonBody(req);
+      // Fire-and-forget: respond immediately so Trello doesn't time out
+      res.writeHead(200);
+      res.end();
+      if (hasTrelloConfig() && body?.action) {
+        handleWebhookAction(body.action).catch((err) => {
+          console.error("[Webhook] Handler error:", err.message);
+        });
+      }
+      return;
+    }
   }
 
   sendJson(res, 404, { error: "API route not found." });
