@@ -136,6 +136,9 @@ async function handleWebhookAction(action) {
     // Ignore Claude's own comments
     if (isClaudeComment({ text: commentText })) return;
 
+    // User closed the task — do nothing
+    if (commentText.trim() === "結案") return;
+
     // Confirm the card is currently in AI Review
     const card = await getCard(cardData.id);
     const aiDoneList = await getListByName(boardId, AI_DONE_LIST);
