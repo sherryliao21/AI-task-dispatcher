@@ -215,28 +215,6 @@ async function handleApi(req, res, url) {
     return;
   }
 
-  // Trello webhook — HEAD is the verification ping, POST carries events
-  if (url.pathname === "/webhook/trello") {
-    if (req.method === "HEAD") {
-      res.writeHead(200);
-      res.end();
-      return;
-    }
-
-    if (req.method === "POST") {
-      const body = await readJsonBody(req);
-      // Fire-and-forget: respond immediately so Trello doesn't time out
-      res.writeHead(200);
-      res.end();
-      if (hasTrelloConfig() && body?.action) {
-        handleWebhookAction(body.action).catch((err) => {
-          console.error("[Webhook] Handler error:", err.message);
-        });
-      }
-      return;
-    }
-  }
-
   sendJson(res, 404, { error: "API route not found." });
 }
 
@@ -261,6 +239,25 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
 
   try {
+    if (url.pathname === "/webhook/trello") {
+      if (req.method === "HEAD") {
+        res.writeHead(200);
+        res.end();
+        return;
+      }
+      if (req.method === "POST") {
+        const body = await readJsonBody(req);
+        res.writeHead(200);
+        res.end();
+        if (hasTrelloConfig() && body?.action) {
+          handleWebhookAction(body.action).catch((err) => {
+            console.error("[Webhook] Handler error:", err.message);
+          });
+        }
+        return;
+      }
+    }
+
     if (url.pathname.startsWith("/api/")) {
       await handleApi(req, res, url);
       return;
