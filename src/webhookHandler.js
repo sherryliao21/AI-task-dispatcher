@@ -1,3 +1,4 @@
+const { notifyDone, notifyRevisionDone, notifyError } = require("./notifier");
 const {
   getBoardIdentifier,
   getListByName,
@@ -62,9 +63,14 @@ async function handleNewCard(card, boardId) {
     if (aiDoneId) {
       await moveCardToList(card.id, aiDoneId);
       console.log(`[Webhook] Moved to AI done: ${card.name}`);
+      await notifyDone(card);
     } else {
       console.warn(`[Webhook] List "${AI_DONE_LIST}" not found — card left in AI Tasks`);
+      await notifyError(card, `找不到「${AI_DONE_LIST}」欄位，卡片留在 AI Tasks`);
     }
+  } catch (err) {
+    await notifyError(card, err.message).catch(() => {});
+    throw err;
   } finally {
     processingCards.delete(card.id);
   }
@@ -96,6 +102,7 @@ async function handleRevision(card, boardId) {
     if (aiDoneId) {
       await moveCardToList(card.id, aiDoneId);
       console.log(`[Webhook] Revision done, moved back to AI done: ${card.name}`);
+      await notifyRevisionDone(card);
     }
   } finally {
     processingCards.delete(card.id);

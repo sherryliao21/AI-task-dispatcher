@@ -45,7 +45,8 @@ const config = {
     .map((item) => item.trim())
     .filter(Boolean),
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || "",
-  openAiApiKey: process.env.OPENAI_API_KEY || ""
+  openAiApiKey: process.env.OPENAI_API_KEY || "",
+  discordWebhookUrl: process.env.DISCORD_WEBHOOK_URL || ""
 };
 
 function hasTrelloConfig() {
