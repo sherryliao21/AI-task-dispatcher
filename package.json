@@ -5,6 +5,7 @@
   "description": "Local Trello AI sidecar for SA task review workflows.",
   "scripts": {
     "dev": "node src/server.js",
+    "dev:tunnel": "node scripts/dev-tunnel.js",
     "start": "node src/server.js"
   },
   "engines": {
@@ -12,5 +13,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1"
+  },
+  "devDependencies": {
+    "localtunnel": "^2.0.2"
   }
 }
