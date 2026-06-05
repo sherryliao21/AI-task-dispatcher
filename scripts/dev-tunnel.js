@@ -33,8 +33,18 @@ setTimeout(() => startTunnel(), 1500);
 function startTunnel() {
   console.log("[dev-tunnel] Opening Cloudflare tunnel...");
 
+  // cloudflared may not be on PATH yet after winget install — use known fallback path
+  const { execSync } = require("child_process");
+  let CLOUDFLARED = "cloudflared";
+  try {
+    execSync("cloudflared --version", { stdio: "ignore" });
+  } catch {
+    CLOUDFLARED = "C:\\Users\\sherryliao\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Cloudflare.cloudflared_Microsoft.Winget.Source_8wekyb3d8bbwe\\cloudflared.exe";
+    console.log("[dev-tunnel] cloudflared not on PATH, using full path");
+  }
+
   const cf = spawn(
-    "cloudflared",
+    CLOUDFLARED,
     ["tunnel", "--url", `http://localhost:${PORT}`, "--no-autoupdate"],
     { shell: false, stdio: ["ignore", "pipe", "pipe"] }
   );
